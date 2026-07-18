@@ -134,8 +134,39 @@ const PendingRow = ({ request, onRespond, index }) => {
   );
 };
 
-/* ─── Friends Panel ─────────────────────────────────────────────────────── */
-const FriendsPanel = ({ onClose, friends, pending, onRefresh, onInvite }) => {
+const SentRequestRow = ({ request, index }) => {
+  const initials = request.fullName
+    ? request.fullName.split(' ').map(w => w[0]).join('').toUpperCase()
+    : 'U';
+
+  return (
+    <motion.div
+      className="flex items-center justify-between gap-3 px-4 py-2 rounded-xl"
+      initial={{ opacity: 0, x: -12 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ delay: index * 0.045, duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <div className="flex items-center gap-3 min-w-0">
+        {request.avatar ? (
+          <img src={request.avatar} alt={request.fullName} className="w-8 h-8 rounded-full object-cover bg-muted animate-none" />
+        ) : (
+          <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
+            <span className="text-[11px] font-bold text-muted-foreground">{initials}</span>
+          </div>
+        )}
+        <div className="min-w-0">
+          <p className="text-xs font-semibold text-foreground truncate">{request.fullName}</p>
+          <p className="text-[10px] text-muted-foreground truncate">@{request.username}</p>
+        </div>
+      </div>
+      <span className="flex-shrink-0 text-[10px] font-medium text-muted-foreground bg-muted px-2 py-1 rounded-md">
+        Sent
+      </span>
+    </motion.div>
+  );
+};
+/* --- Friends Panel ─────────────────────────────────────────────────────── */
+const FriendsPanel = ({ onClose, friends, pending, sentRequests, onRefresh, onInvite }) => {
   const [addingFriend, setAddingFriend] = useState(false);
   const [username, setUsername] = useState('');
   const [loading, setLoading] = useState(false);
@@ -149,8 +180,19 @@ const FriendsPanel = ({ onClose, friends, pending, onRefresh, onInvite }) => {
     if (!username.trim()) return;
     setLoading(true);
     try {
-      const response = await friendsApi.sendRequest(username.trim());
+      const cleanUsername = username.trim();
+      const response = await friendsApi.sendRequest(cleanUsername);
       toast.success(response.data.message || 'Friend request sent!');
+
+      // Optimistically add the sent request so it shows instantly.
+      // The server returns the raw friendship doc (receiver = ObjectId),
+      // so we add a placeholder keyed by the target username and let the
+      // immediate onRefresh() replace it with the fully populated object.
+      setSentRequests((prev) => {
+        if (prev.some((r) => r.username === cleanUsername)) return prev;
+        return [...prev, { id: cleanUsername, username: cleanUsername, fullName: cleanUsername, avatar: '' }];
+      });
+
       setUsername('');
       setAddingFriend(false);
       onRefresh();
@@ -273,6 +315,20 @@ const FriendsPanel = ({ onClose, friends, pending, onRefresh, onInvite }) => {
         </div>
       )}
 
+
+      {/* Requests sent by the current user */}
+      {sentRequests.length > 0 && (
+        <div className="border-b border-border bg-muted/20 py-2">
+          <p className="text-[10px] font-mono tracking-wider text-muted-foreground/60 uppercase px-4 pb-1">
+            Sent Requests ({sentRequests.length})
+          </p>
+          <div className="max-h-32 overflow-y-auto px-1">
+            {sentRequests.map((req, i) => (
+              <SentRequestRow key={req.id} request={req} index={i} />
+            ))}
+          </div>
+        </div>
+      )}
       {/* Friends list */}
       <div className="px-1 py-2 max-h-64 overflow-y-auto">
         {friends.length === 0 ? (
@@ -302,6 +358,7 @@ const GameHeader = () => {
   const [friendsPanelOpen, setFriendsPanelOpen] = useState(false);
   const [friends, setFriends] = useState([]);
   const [pending, setPending] = useState([]);
+  const [sentRequests, setSentRequests] = useState([]);
   const friendsRef = useRef(null);
 
   // Keep track of invite IDs we have already popped toasts for
@@ -356,7 +413,7 @@ const GameHeader = () => {
   }, [user, dispatch]);
 
   // 3. Fetch friend/request data
-  const fetchFriendshipData = async () => {
+  const fetchFriendshipData = useCallback(async () => {
     if (!user) return;
     try {
       const [friendsRes, pendingRes] = await Promise.all([
@@ -364,11 +421,13 @@ const GameHeader = () => {
         friendsApi.getPending(),
       ]);
       setFriends(friendsRes.data.data || []);
-      setPending(pendingRes.data.data || []);
+      const pendingData = pendingRes.data.data || {};
+      setPending(pendingData.received || []);
+      setSentRequests(pendingData.sent || []);
     } catch (error) {
       console.error('Failed to fetch friends data', error);
     }
-  };
+  }, [user]);
 
   // 4. Polling for Friends Panel updates (when open)
   useEffect(() => {
@@ -376,7 +435,7 @@ const GameHeader = () => {
     fetchFriendshipData();
     const interval = setInterval(fetchFriendshipData, 8000);
     return () => clearInterval(interval);
-  }, [user, friendsPanelOpen]);
+  }, [user, friendsPanelOpen, fetchFriendshipData]);
 
   // 5. Polling for Incoming Game Invites (every 4s)
   useEffect(() => {
@@ -571,6 +630,7 @@ const GameHeader = () => {
                       onClose={() => setFriendsPanelOpen(false)}
                       friends={friends}
                       pending={pending}
+                      sentRequests={sentRequests}
                       onRefresh={fetchFriendshipData}
                       onInvite={handleInviteFriend}
                     />
@@ -699,3 +759,4 @@ const GameHeader = () => {
 };
 
 export default GameHeader;
+
