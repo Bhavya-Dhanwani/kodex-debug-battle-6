@@ -52,6 +52,8 @@ app.use(compression());
 // ─── Routes ─────────────────────────────────────────────────────────────────
 app.use('/api', routes);
 
+app.get("/*path", (req, res) => res.sendFile(frontendIndex));
+
 // ─── Health check ────────────────────────────────────────────────────────────
 app.get('/health', (_req, res) => {
   res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });
