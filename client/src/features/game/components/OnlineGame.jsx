@@ -200,8 +200,8 @@ export const OnlineGame = ({ currentUser, onGameExit }) => {
 
             <ScorePanel
               isX={isX}
-              XScore={match.scores?.O ?? 0}
-              OScore={match.scores?.X ?? 0}
+              XScore={match.scores?.X ?? 0}
+              OScore={match.scores?.O ?? 0}
               drawsScore={match.scores?.draws ?? 0}
             />
           </div>
@@ -231,7 +231,7 @@ export const OnlineGame = ({ currentUser, onGameExit }) => {
 
               <div className="py-6 flex flex-col items-center gap-1">
                 <span className="text-6xl font-black" style={{ color: '#c97559' }}>
-                  {finalWinner._id.toString() !== currentUser._id.toString() ? 'YOU' : 'OPP'}
+                  {finalWinner._id.toString() === currentUser._id.toString() ? 'YOU' : 'OPP'}
                 </span>
                 <span className="text-xs text-muted-foreground/60 font-mono mt-1">
                   wins the tournament!

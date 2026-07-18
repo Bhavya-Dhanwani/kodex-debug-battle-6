@@ -356,7 +356,7 @@ const GameHero = () => {
         </div>
 
         {/* Large Title - Absolutely positioned to overlap */}
-        <div className="absolute bottom-0 left-0 right-0 translate-y-[40%] z-20">
+        <div className="absolute bottom-0 left-0 right-0 translate-y-[40%] z-20 pointer-events-none">
           <div className="max-w-[1400px] mx-auto px-6 sm:px-8 lg:px-12">
             <h1
               className="font-black text-primary leading-[3] tracking-tighter whitespace-nowrap"
@@ -374,7 +374,7 @@ const GameHero = () => {
       {/* Blue Section */}
       <div className="relative flex-1 bg-primary min-h-[50vh]">
         {/* Content */}
-        <div className="relative z-10 max-w-[1400px] mx-auto px-6 sm:px-8 lg:px-12 pt-28 pb-16 flex flex-col">
+        <div className="relative z-30 max-w-[1400px] mx-auto px-6 sm:px-8 lg:px-12 pt-28 pb-16 flex flex-col">
 
           {/* Divider label */}
           <motion.div

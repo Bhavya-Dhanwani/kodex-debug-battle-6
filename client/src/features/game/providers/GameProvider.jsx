@@ -54,11 +54,11 @@ export const GameProvider = ({ children, onGameExit }) => {
     setMatch((prev) => {
       if (!prev) return null;
       const newBoard = [...prev.board];
-      newBoard[cellIndex] = prev.isXTurn ? 'O' : 'X';
+      newBoard[cellIndex] = prev.isXTurn ? 'X' : 'O';
       return {
         ...prev,
         board: newBoard,
-        isXTurn: prev.isXTurn,
+        isXTurn: !prev.isXTurn,
       };
     });
 
