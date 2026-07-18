@@ -1,4 +1,6 @@
 import express from 'express';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import helmet from 'helmet';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
@@ -10,6 +12,10 @@ import errorMiddleware from './middlewares/error.middleware.js';
 import notFoundMiddleware from './middlewares/notFound.middleware.js';
 
 const app = express();
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const publicPath = path.resolve(__dirname, '../public');
+const frontendIndex = path.join(publicPath, 'index.html');
 
 // ─── Security ───────────────────────────────────────────────────────────────
 app.use(helmet());
@@ -52,15 +58,19 @@ app.use(compression());
 // ─── Routes ─────────────────────────────────────────────────────────────────
 app.use('/api', routes);
 
-app.get("/*path", (req, res) => res.sendFile(frontendIndex));
+app.use(express.static(publicPath));
 
 // ─── Health check ────────────────────────────────────────────────────────────
 app.get('/health', (_req, res) => {
   res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
+// Serve the React app for browser routes after API and health endpoints.
+app.get('*', (_req, res) => res.sendFile(frontendIndex));
+
 // ─── Error Handling ──────────────────────────────────────────────────────────
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);
 
 export default app;
+
