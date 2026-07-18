@@ -415,17 +415,24 @@ const GameHeader = () => {
   // 3. Fetch friend/request data
   const fetchFriendshipData = useCallback(async () => {
     if (!user) return;
-    try {
-      const [friendsRes, pendingRes] = await Promise.all([
-        friendsApi.getFriends(),
-        friendsApi.getPending(),
-      ]);
-      setFriends(friendsRes.data.data || []);
-      const pendingData = pendingRes.data.data || {};
-      setPending(pendingData.received || []);
-      setSentRequests(pendingData.sent || []);
-    } catch (error) {
-      console.error('Failed to fetch friends data', error);
+    const [friendsResult, pendingResult] = await Promise.allSettled([
+      friendsApi.getFriends(),
+      friendsApi.getPending(),
+    ]);
+
+    if (friendsResult.status === 'fulfilled') {
+      setFriends(friendsResult.value.data.data || []);
+    } else {
+      console.error('Failed to fetch friends', friendsResult.reason);
+    }
+
+    if (pendingResult.status === 'fulfilled') {
+      const pendingData = pendingResult.value.data.data || {};
+      // Supports both the grouped API response and older array responses.
+      setPending(Array.isArray(pendingData) ? pendingData : pendingData.received || []);
+      setSentRequests(Array.isArray(pendingData) ? [] : pendingData.sent || []);
+    } else {
+      console.error('Failed to fetch pending friend requests', pendingResult.reason);
     }
   }, [user]);
 
@@ -759,4 +766,5 @@ const GameHeader = () => {
 };
 
 export default GameHeader;
+
 

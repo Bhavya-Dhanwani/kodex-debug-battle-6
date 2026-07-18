@@ -1,8 +1,7 @@
 import { io } from 'socket.io-client';
 
-const socketUrl = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-  ? 'http://localhost:5000'
-  : window.location.origin;
+// Uses Vite's WebSocket proxy in development and the backend origin in production.
+const socketUrl = window.location.origin;
 
 // Single production-grade socket instance
 export const socket = io(socketUrl, {
@@ -16,3 +15,4 @@ export const socket = io(socketUrl, {
 });
 
 export default socket;
+

@@ -115,6 +115,7 @@ export const GameProvider = ({ children, onGameExit }) => {
 
       const unsubGame = registerGameEvents(connectionManager, {
         onMatchUpdate: (updatedMatch) => {
+          setMatch(updatedMatch);
 
           if (!updatedMatch.roundWinner) {
             setCountdown(null);
@@ -205,3 +206,4 @@ export const useGame = () => {
 };
 
 export default GameProvider;
+

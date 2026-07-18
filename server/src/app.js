@@ -18,7 +18,13 @@ const publicPath = path.resolve(__dirname, '../public');
 const frontendIndex = path.join(publicPath, 'index.html');
 
 // ─── Security ───────────────────────────────────────────────────────────────
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      imgSrc: ["'self'", 'data:', 'https://api.dicebear.com'],
+    },
+  },
+}));
 
 // ─── Rate Limiting ───────────────────────────────────────────────────────────
 const limiter = rateLimit({
@@ -73,4 +79,5 @@ app.use(notFoundMiddleware);
 app.use(errorMiddleware);
 
 export default app;
+
 
