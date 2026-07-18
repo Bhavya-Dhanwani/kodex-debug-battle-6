@@ -46,6 +46,13 @@ const friendshipRepository = {
       .populate('requester', 'username fullName avatar isOnline lastActive'),
 
   /**
+   * List all pending requests sent by a user.
+   * Populates receiver details so the sender can see requests awaiting a response.
+   */
+  findPendingRequestsSentBy: (userId) =>
+    Friendship.find({ requester: userId, status: 'pending' })
+      .populate('receiver', 'username fullName avatar isOnline lastActive'),
+  /**
    * List all accepted friendships for a user.
    * Populates both requester and receiver details.
    */
@@ -59,3 +66,4 @@ const friendshipRepository = {
 };
 
 export default friendshipRepository;
+

@@ -1,5 +1,6 @@
-import 'dotenv/config';
+import dotenv from "dotenv";
 
+dotenv.config();
 /**
  * Centralized, validated environment configuration.
  * The app will throw at startup if any required variable is missing.

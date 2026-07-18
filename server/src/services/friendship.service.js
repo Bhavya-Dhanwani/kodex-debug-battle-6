@@ -105,23 +105,35 @@ const friendshipService = {
         username: userJson.username,
         fullName: userJson.fullName,
         avatar: userJson.avatar,
-        online: false,
+        online: isOnline,
         activity: userJson.activity || 'idle',
       };
     });
   },
 
   /**
-   * Get incoming pending requests.
+   * Get incoming requests and requests the current user has sent.
    */
   getPendingRequests: async (userId) => {
-    const list = await friendshipRepository.findPendingRequestsReceivedBy(userId);
-    return list.map(item => ({
-      id: item.requester._id,
-      username: item.requester.username,
-      fullName: item.requester.fullName,
-      avatar: item.requester.avatar,
-    }));
+    const [received, sent] = await Promise.all([
+      friendshipRepository.findPendingRequestsReceivedBy(userId),
+      friendshipRepository.findPendingRequestsSentBy(userId),
+    ]);
+
+    return {
+      received: received.map(item => ({
+        id: item.requester._id,
+        username: item.requester.username,
+        fullName: item.requester.fullName,
+        avatar: item.requester.avatar,
+      })),
+      sent: sent.map(item => ({
+        id: item.receiver._id,
+        username: item.receiver.username,
+        fullName: item.receiver.fullName,
+        avatar: item.receiver.avatar,
+      })),
+    };
   },
 
   /**
@@ -137,3 +149,4 @@ const friendshipService = {
 };
 
 export default friendshipService;
+

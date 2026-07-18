@@ -37,7 +37,9 @@ const gameInviteService = {
     const receiverLastActive = receiver.lastActive ? new Date(receiver.lastActive).getTime() : 0;
     const isReceiverOnline = (Date.now() - receiverLastActive) < ONLINE_THRESHOLD_MS;
 
-    throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'Player is offline and cannot accept invitations');
+    if (!isReceiverOnline) {
+      throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'Player is offline and cannot accept invitations');
+    }
 
     // 4. Verify neither is currently playing
     if (sender.activity === 'playing') {
@@ -61,7 +63,7 @@ const gameInviteService = {
     }
 
     const invite = await gameInviteRepository.findInviteById(inviteId);
-    if (!invite || invite.status !== 'accepted') {
+    if (!invite || invite.status !== 'pending') {
       throw new ApiError(HTTP_STATUS.NOT_FOUND, 'Invitation not found or no longer active');
     }
 

@@ -95,7 +95,7 @@ class GameManager {
       if (winResult.winner === 'draw') {
         game.scores.draws += 1;
       } else {
-        game.scores.X += 1;
+        game.scores[winResult.winner] += 1;
       }
 
       // Check if match winner decided (first to 2 wins)
@@ -132,6 +132,7 @@ class GameManager {
         }
       }
     } else {
+      game.isXTurn = !game.isXTurn;
     }
 
     return { game, roundEnded, matchEnded, finalWinner };
