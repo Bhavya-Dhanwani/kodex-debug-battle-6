@@ -13,8 +13,7 @@ dns.setServers([
  * Exits the process on failure to prevent a partially initialised app.
  */
 
-const uri =
-  "mongodb+srv://bhavyadhanwani1234_db_user:kM13nL79Wm9aTmS3@cluster0.qyfub1p.mongodb.net/tictactoe";
+const uri = env.MONGODB_URI;
 
 
 
